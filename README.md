@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Digital Signature Verification System
 
 ## 🎯 Exact Implementation Following RSA Digital Signature Standards
@@ -206,3 +207,6 @@ Perfect for understanding real-world digital signature systems used in:
 - ✅ Document signing (PDF, Code signing)
 - ✅ Financial transactions
 - ✅ Software distribution
+=======
+# digital-signature-project
+>>>>>>> 654af04533a4ddfb64a3c8b1bc6e33fabc20af5a
