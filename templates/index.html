@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Digital Document Verification</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="app-body">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<nav class="navbar app-navbar" aria-label="Main">
+    <div class="container-wide d-flex align-items-center justify-content-between gap-3">
+        <a href="{{ url_for('home') }}" class="navbar-brand navbar-brand-link mb-0">Digital Signature System</a>
+        <div class="d-flex align-items-center gap-3 ms-auto">
+          <nav class="app-nav-links" aria-label="Primary links">
+              <a href="{{ url_for('home') }}">Home</a>
+              <a href="{{ url_for('index') }}" aria-current="page">Dashboard</a>
+          </nav>
+          <div class="nav-actions">
+            <span class="user-label d-none d-md-inline-block"><i class="fa fa-user me-1 opacity-75" aria-hidden="true"></i> <strong>{{ username }}</strong></span>
+            
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">Log out</a>
+          </div>
+        </div>
+    </div>
+</nav>
+
+<main class="app-main" id="main-content">
+<div class="container-wide py-4 py-md-5">
+
+<header class="page-header text-center mb-4">
+    <p class="lead">Sign a document and verify a signature from the boxes below.</p>
+</header>
+
+<div class="row g-4">
+
+<div class="col-lg-6" id="sign-panel">
+    <div class="app-card h-100 d-flex flex-column">
+        <div class="text-center mb-4">
+            <div class="single-icon-box mb-3 mx-auto sign-icon-bg">
+                <i class="fa fa-pen-nib" aria-hidden="true"></i>
+            </div>
+            <h2 class="app-card__title mb-1">Create Digital Signature</h2>
+            <p class="text-muted small mb-0" id="sign-help">Upload your document to generate a secure digital signature</p>
+        </div>
+        
+        <div class="workflow-steps mb-4">
+            <div class="workflow-item">
+                <div class="workflow-item__number">1</div>
+                <div class="workflow-item__content">
+                    <h6 class="workflow-item__title">Select Document</h6>
+                    <p class="workflow-item__desc">Choose any file to sign digitally</p>
+                </div>
+            </div>
+            <div class="workflow-item">
+                <div class="workflow-item__number">2</div>
+                <div class="workflow-item__content">
+                    <h6 class="workflow-item__title">Generate Hash</h6>
+                    <p class="workflow-item__desc">System calculates SHA-256 hash</p>
+                </div>
+            </div>
+            <div class="workflow-item">
+                <div class="workflow-item__number">3</div>
+                <div class="workflow-item__content">
+                    <h6 class="workflow-item__title">Sign with Private Key</h6>
+                    <p class="workflow-item__desc">Hash is encrypted with your private key</p>
+                </div>
+            </div>
+        </div>
+        
+        <form method="POST" enctype="multipart/form-data" action="{{ url_for('sign') }}" class="mt-auto" aria-describedby="sign-help">
+            <div class="upload-zone upload-zone--sign mb-3">
+                <div class="upload-zone__content">
+                    <i class="fa fa-cloud-upload-alt upload-zone__icon" aria-hidden="true"></i>
+                    <h6 class="upload-zone__title">Drop your document here</h6>
+                    <p class="upload-zone__subtitle">or click to browse files</p>
+                    <input type="file" name="document" id="doc-sign" class="upload-zone__input" required aria-describedby="file-chosen-sign">
+                    <span class="file-chosen" id="file-chosen-sign" role="status" aria-live="polite"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-3">
+                <i class="fa fa-lock me-2" aria-hidden="true"></i>
+                <span>Generate Digital Signature</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="col-lg-6" id="verify-panel">
+    <div class="app-card h-100 d-flex flex-column">
+        <div class="text-center mb-4">
+            <div class="single-icon-box mb-3 mx-auto verify-icon-bg">
+                <i class="fa fa-shield-check" aria-hidden="true"></i>
+            </div>
+            <h2 class="app-card__title mb-1">Verify Digital Signature</h2>
+            <p class="text-muted small mb-0">Upload your document to automatically verify its authenticity</p>
+        </div>
+        
+        <div class="verification-flow mb-4">
+            <div class="verification-step">
+                <div class="verification-step__icon verification-step__icon--upload">
+                    <i class="fa fa-upload" aria-hidden="true"></i>
+                </div>
+                <div class="verification-step__content">
+                    <h6 class="verification-step__title">Upload Document</h6>
+                    <p class="verification-step__desc">Select the file you want to verify</p>
+                </div>
+            </div>
+            <div class="verification-step">
+                <div class="verification-step__icon verification-step__icon--hash">
+                    <i class="fa fa-fingerprint" aria-hidden="true"></i>
+                </div>
+                <div class="verification-step__content">
+                    <h6 class="verification-step__title">Calculate Hash</h6>
+                    <p class="verification-step__desc">System generates SHA-256 fingerprint</p>
+                </div>
+            </div>
+            <div class="verification-step">
+                <div class="verification-step__icon verification-step__icon--decrypt">
+                    <i class="fa fa-key" aria-hidden="true"></i>
+                </div>
+                <div class="verification-step__content">
+                    <h6 class="verification-step__title">Decrypt & Compare</h6>
+                    <p class="verification-step__desc">Verify signature with public key</p>
+                </div>
+            </div>
+        </div>
+        
+        <form method="POST" enctype="multipart/form-data" action="{{ url_for('verify') }}" class="mt-auto flex-grow-1 d-flex flex-column">
+            <div class="upload-zone upload-zone--verify mb-3">
+                <div class="upload-zone__content">
+                    <i class="fa fa-file-shield upload-zone__icon" aria-hidden="true"></i>
+                    <h6 class="upload-zone__title">Select document to verify</h6>
+                    <p class="upload-zone__subtitle">System will find the signature automatically</p>
+                    <input type="file" name="file" id="vf" class="upload-zone__input" required aria-describedby="file-chosen-doc">
+                    <span class="file-chosen" id="file-chosen-doc" role="status" aria-live="polite"></span>
+                </div>
+            </div>
+            <div class="auto-scan-info mb-3">
+                <div class="auto-scan-info__icon">
+                    <i class="fa fa-magic" aria-hidden="true"></i>
+                </div>
+                <div class="auto-scan-info__content">
+                    <strong>Automatic Detection:</strong> The system will automatically locate the corresponding signature and public key for this document.
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success w-100 py-3">
+                <i class="fa fa-shield-alt me-2" aria-hidden="true"></i>
+                <span>Verify Document Authenticity</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+</div>
+
+{% if signature_result and signature_result.error %}
+<div class="app-result app-result--warning mt-4 mt-md-5" id="dashboard-result-sign" tabindex="-1">
+    <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="result-header__icon result-header__icon--warning">
+            <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+        </div>
+        <div>
+            <h3 class="h5 fw-semibold mb-1">Signing Failed</h3>
+            <p class="text-muted small mb-0">{{ signature_result.error }}</p>
+        </div>
+    </div>
+</div>
+{% elif signature_result %}
+<div class="result-container mt-4 mt-md-5" id="dashboard-result-sign" tabindex="-1">
+    <div class="result-header result-header--success">
+        <div class="result-header__icon">
+            <i class="fa fa-check-circle" aria-hidden="true"></i>
+        </div>
+        <div class="result-header__content">
+            <h3 class="result-header__title">Digital Signature Created</h3>
+            <p class="result-header__subtitle">Your document has been successfully signed</p>
+        </div>
+    </div>
+    
+    <div class="result-body">
+        <div class="result-info-grid">
+            <div class="result-info-item">
+                <div class="result-info-item__label">Document Name</div>
+                <div class="result-info-item__value">{{ signature_result.filename }}</div>
+            </div>
+            <div class="result-info-item">
+                <div class="result-info-item__label">Timestamp</div>
+                <div class="result-info-item__value">{{ signature_result.timestamp }}</div>
+            </div>
+            {% if signature_result.document_hash %}
+            <div class="result-info-item">
+                <div class="result-info-item__label">Document Hash</div>
+                <div class="result-info-item__value result-info-item__value--hash">{{ signature_result.document_hash }}</div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="result-actions">
+            <h4 class="result-actions__title">Download Files</h4>
+            <div class="result-actions__grid">
+                <a href="{{ url_for('download_signature', filename=signature_result.signature_file) }}" class="result-action-card result-action-card--primary">
+                    <div class="result-action-card__icon">
+                        <i class="fa fa-signature" aria-hidden="true"></i>
+                    </div>
+                    <div class="result-action-card__content">
+                        <h5 class="result-action-card__title">Signature File</h5>
+                        <p class="result-action-card__subtitle">{{ signature_result.signature_file }}</p>
+                    </div>
+                    <div class="result-action-card__arrow">
+                        <i class="fa fa-download" aria-hidden="true"></i>
+                    </div>
+                </a>
+                
+                <a href="{{ url_for('download_public_key', filename=signature_result.public_key_file) }}" class="result-action-card result-action-card--secondary">
+                    <div class="result-action-card__icon">
+                        <i class="fa fa-key" aria-hidden="true"></i>
+                    </div>
+                    <div class="result-action-card__content">
+                        <h5 class="result-action-card__title">Public Key</h5>
+                        <p class="result-action-card__subtitle">{{ signature_result.public_key_file }}</p>
+                    </div>
+                    <div class="result-action-card__arrow">
+                        <i class="fa fa-download" aria-hidden="true"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+        
+        <div class="result-next-steps">
+            <h4 class="result-next-steps__title">Next Steps</h4>
+            <div class="result-next-steps__content">
+                <div class="result-next-step-item">
+                    <div class="result-next-step-item__icon">
+                        <i class="fa fa-share-alt" aria-hidden="true"></i>
+                    </div>
+                    <div class="result-next-step-item__content">
+                        <strong>Share Files:</strong> Send the document along with the signature and public key files to recipients.
+                    </div>
+                </div>
+                <div class="result-next-step-item">
+                    <div class="result-next-step-item__icon">
+                        <i class="fa fa-shield-alt" aria-hidden="true"></i>
+                    </div>
+                    <div class="result-next-step-item__content">
+                        <strong>Verify:</strong> Use the verification section to confirm document authenticity.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if verification_result %}
+<div class="result-container mt-4 mt-md-5" id="dashboard-result-verify" tabindex="-1">
+        <div class="result-header {% if verification_result.is_already_verified %}result-header--primary{% elif verification_result.status == 'VALID' %}result-header--success{% elif verification_result.status == 'INVALID' %}result-header--danger{% else %}result-header--warning{% endif %}">
+        <div class="result-header__icon">
+            {% if verification_result.is_already_verified %}
+                <i class="fa fa-info-circle" aria-hidden="true"></i>
+            {% elif verification_result.status == 'VALID' %}
+                <i class="fa fa-check-circle" aria-hidden="true"></i>
+            {% elif verification_result.status == 'INVALID' %}
+                <i class="fa fa-times-circle" aria-hidden="true"></i>
+            {% else %}
+                <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+            {% endif %}
+        </div>
+        <div class="result-header__content">
+            <h3 class="result-header__title">
+                {% if verification_result.is_already_verified %}
+                    Document Already Verified
+                {% elif verification_result.status == 'VALID' %}
+                    Document Verified Successfully
+                {% elif verification_result.status == 'INVALID' %}
+                    Verification Failed
+                {% else %}
+                    Verification Error
+                {% endif %}
+            </h3>
+            <p class="result-header__subtitle">{{ verification_result.authenticity }}</p>
+            {% if verification_result.status == 'VALID' and verification_result.verified_filename %}
+            <div class="mt-2">
+                <a href="{{ url_for('download_signed_doc', filename=verification_result.verified_filename) }}" class="btn btn-light btn-sm fw-semibold">
+                    <i class="fa fa-download me-1"></i> Download Verified Document
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="result-body">
+        <div class="result-info-grid">
+            <div class="result-info-item">
+                <div class="result-info-item__label">File Checked</div>
+                <div class="result-info-item__value">{{ verification_result.filename }}</div>
+            </div>
+            <div class="result-info-item">
+                <div class="result-info-item__label">Verification Time</div>
+                <div class="result-info-item__value">{{ verification_result.timestamp }}</div>
+            </div>
+            <div class="result-info-item">
+                <div class="result-info-item__label">Status</div>
+                <div class="result-info-item__value">
+                    <span class="status-badge {% if verification_result.status == 'VALID' %}status-badge--ok{% elif verification_result.status == 'INVALID' %}status-badge--bad{% else %}status-badge--warning{% endif %}">
+                        {{ verification_result.status }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        {% if verification_result.current_hash and verification_result.original_hash %}
+        <div class="hash-comparison">
+            <h4 class="hash-comparison__title">Hash Comparison</h4>
+            <div class="hash-comparison__grid">
+                <div class="hash-item">
+                    <div class="hash-item__label">Current Document Hash</div>
+                    <div class="hash-item__value hash-item__value--current">{{ verification_result.current_hash }}</div>
+                </div>
+                <div class="hash-item">
+                    <div class="hash-item__label">Original Document Hash</div>
+                    <div class="hash-item__value hash-item__value--original">{{ verification_result.original_hash }}</div>
+                </div>
+                {% if verification_result.status == 'INVALID' %}
+                    {% if verification_result.current_hash != verification_result.original_hash %}
+                    <div class="hash-mismatch-alert">
+                        <i class="fa fa-exclamation-triangle hash-mismatch-alert__icon" aria-hidden="true"></i>
+                        <div class="hash-mismatch-alert__content">
+                            <strong>Hash Mismatch Detected:</strong> The document has been modified since it was signed.
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="hash-mismatch-alert hash-mismatch-alert--danger">
+                        <i class="fa fa-shield-virus hash-mismatch-alert__icon" aria-hidden="true"></i>
+                        <div class="hash-mismatch-alert__content">
+                            <strong>Signature Mismatch:</strong> The hashes match, but the digital signature itself is invalid. This document may not have been signed by the expected authority.
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="verification-details">
+            <h4 class="verification-details__title">Verification Process</h4>
+            <div class="verification-details__steps">
+                <div class="verification-detail-step {% if verification_result.status != 'ERROR' %}verification-detail-step--completed{% endif %}">
+                    <div class="verification-detail-step__icon">
+                        <i class="fa fa-fingerprint" aria-hidden="true"></i>
+                    </div>
+                    <div class="verification-detail-step__content">
+                        <h6 class="verification-detail-step__title">Hash Calculation</h6>
+                        <p class="verification-detail-step__desc">SHA-256 hash generated from document</p>
+                    </div>
+                </div>
+                <div class="verification-detail-step {% if verification_result.status == 'VALID' %}verification-detail-step--completed{% elif verification_result.status == 'INVALID' %}verification-detail-step--failed{% else %}verification-detail-step--error{% endif %}">
+                    <div class="verification-detail-step__icon">
+                        <i class="fa fa-key" aria-hidden="true"></i>
+                    </div>
+                    <div class="verification-detail-step__content">
+                        <h6 class="verification-detail-step__title">Signature Verification</h6>
+                        <p class="verification-detail-step__desc">Digital signature verified with public key</p>
+                    </div>
+                </div>
+                <div class="verification-detail-step {% if verification_result.status == 'VALID' %}verification-detail-step--completed{% elif verification_result.status == 'INVALID' %}verification-detail-step--failed{% else %}verification-detail-step--error{% endif %}">
+                    <div class="verification-detail-step__icon">
+                        <i class="fa fa-balance-scale" aria-hidden="true"></i>
+                    </div>
+                    <div class="verification-detail-step__content">
+                        <h6 class="verification-detail-step__title">Hash Comparison</h6>
+                        <p class="verification-detail-step__desc">Current hash compared with original hash</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<footer class="dashboard-footer">
+    Logged in as <strong>{{ username }}</strong>. <a href="{{ url_for('home') }}">About this app</a>
+    <span class="text-muted">·</span>
+    <a href="#sign-panel">Back to sign</a>
+</footer>
+
+</div>
+</main>
+
+<script>
+(function () {
+  function bindFileLabel(inputId, outputId) {
+    var input = document.getElementById(inputId);
+    var out = document.getElementById(outputId);
+    if (!input || !out) return;
+    input.addEventListener("change", function () {
+      out.textContent = input.files && input.files.length ? input.files[0].name : "";
+    });
+  }
+  
+  function setupUploadZones() {
+    const uploadZones = document.querySelectorAll('.upload-zone');
+    
+    uploadZones.forEach(zone => {
+      const input = zone.querySelector('.upload-zone__input');
+      const content = zone.querySelector('.upload-zone__content');
+      
+      if (!input || !content) return;
+      
+      // Drag and drop events
+      ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        content.addEventListener(eventName, preventDefaults, false);
+      });
+      
+      ['dragenter', 'dragover'].forEach(eventName => {
+        content.addEventListener(eventName, () => zone.classList.add('upload-zone--dragover'), false);
+      });
+      
+      ['dragleave', 'drop'].forEach(eventName => {
+        content.addEventListener(eventName, () => zone.classList.remove('upload-zone--dragover'), false);
+      });
+      
+      content.addEventListener('drop', handleDrop, false);
+    });
+  }
+  
+  function preventDefaults(e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  
+  function handleDrop(e) {
+    const dt = e.dataTransfer;
+    const files = dt.files;
+    const input = e.target.closest('.upload-zone').querySelector('.upload-zone__input');
+    
+    if (files.length > 0) {
+      input.files = files;
+      const event = new Event('change', { bubbles: true });
+      input.dispatchEvent(event);
+    }
+  }
+  
+  document.addEventListener("DOMContentLoaded", function () {
+    bindFileLabel("doc-sign", "file-chosen-sign");
+    bindFileLabel("vf", "file-chosen-doc");
+    
+    setupUploadZones();
+    
+    var target = document.getElementById("dashboard-result-sign") || document.getElementById("dashboard-result-verify");
+    if (target) {
+      setTimeout(function () {
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 100);
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

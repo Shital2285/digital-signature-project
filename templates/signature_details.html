@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Signature Details - Digital Signature System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="app-body">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<nav class="navbar app-navbar" aria-label="Main">
+    <div class="container-wide d-flex align-items-center justify-content-between gap-3">
+        <a href="{{ url_for('home') }}" class="navbar-brand navbar-brand-link mb-0">Digital Signature System</a>
+        <div class="d-flex align-items-center gap-3 ms-auto">
+          <nav class="app-nav-links" aria-label="Primary links">
+              <a href="{{ url_for('home') }}">Home</a>
+              <a href="{{ url_for('index') }}">Dashboard</a>
+              {% if is_admin %}
+              <a href="{{ url_for('admin') }}">Admin</a>
+              {% endif %}
+              <a href="{{ url_for('signature_details') }}" aria-current="page">Signature Details</a>
+          </nav>
+          <div class="nav-actions">
+            <span class="user-label"><i class="fa fa-user me-1 opacity-75" aria-hidden="true"></i> <strong>{{ session.user }}</strong></span>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">Log out</a>
+          </div>
+        </div>
+    </div>
+</nav>
+
+<main class="app-main" id="main-content">
+<div class="container-wide py-4 py-md-5">
+
+<header class="page-header text-center mb-4">
+    <h1 class="h1">Digital Signature Details</h1>
+    <p class="lead">
+        {% if is_admin %}
+        View all digital signature records and verification status
+        {% else %}
+        View your digital signature history and verification status
+        {% endif %}
+    </p>
+</header>
+
+{% if signature_details %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                {% if is_admin %}
+                <th>Username</th>
+                {% endif %}
+                <th>Document Name</th>
+                <th>Original Hash</th>
+                <th>Signing Time</th>
+                <th>Verification Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for detail in signature_details %}
+            <tr>
+                <td>{{ detail[0] }}</td>
+                {% if is_admin %}
+                <td>
+                    <span class="user-badge">
+                        <i class="fa fa-user me-1" aria-hidden="true"></i>
+                        {{ detail[1] }}
+                    </span>
+                </td>
+                {% endif %}
+                <td>
+                    <div class="document-name-cell">
+                        <i class="fa fa-file me-2" aria-hidden="true"></i>
+                        <span>{{ detail[2] }}</span>
+                    </div>
+                </td>
+                <td>
+                    <code class="hash-display">{{ detail[5][:16] }}...</code>
+                    <button class="btn btn-sm btn-outline-secondary ms-1" onclick="copyHash('{{ detail[5] }}')" title="Copy full hash">
+                        <i class="fa fa-copy" aria-hidden="true"></i>
+                    </button>
+                </td>
+                <td>{{ detail[6] }}</td>
+                <td>{{ detail[7] or '-' }}</td>
+                <td>
+                    {% if detail[7] == 'VALID' %}
+                        <span class="status-badge status-badge--ok">
+                            <i class="fa fa-check-circle me-1" aria-hidden="true"></i>
+                            {{ detail[7] }}
+                        </span>
+                    {% elif detail[7] == 'INVALID' %}
+                        <span class="status-badge status-badge--bad">
+                            <i class="fa fa-times-circle me-1" aria-hidden="true"></i>
+                            {{ detail[7] }}
+                        </span>
+                    {% elif detail[7] == 'PENDING' %}
+                        <span class="status-badge status-badge--warning">
+                            <i class="fa fa-clock me-1" aria-hidden="true"></i>
+                            {{ detail[7] }}
+                        </span>
+                    {% else %}
+                        <span class="status-badge status-badge--neutral">
+                            <i class="fa fa-question-circle me-1" aria-hidden="true"></i>
+                            {{ detail[7] or 'N/A' }}
+                        </span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <a href="{{ url_for('download_signature', filename=detail[3]) }}" class="btn btn-sm btn-outline-primary" title="Download Signature">
+                            <i class="fa fa-download" aria-hidden="true"></i>
+                        </a>
+                        <a href="{{ url_for('download_public_key', filename=detail[4]) }}" class="btn btn-sm btn-outline-secondary" title="Download Public Key">
+                            <i class="fa fa-key" aria-hidden="true"></i>
+                        </a>
+                        {% if detail[8] %}
+                        <button class="btn btn-sm btn-outline-info" onclick="compareHashes('{{ detail[5] }}', '{{ detail[8] }}')" title="Compare Hashes">
+                            <i class="fa fa-balance-scale" aria-hidden="true"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state__icon">
+        <i class="fa fa-file-signature" aria-hidden="true"></i>
+    </div>
+    <h3 class="empty-state__title">No Digital Signatures Found</h3>
+    <p class="empty-state__description">
+        {% if is_admin %}
+        No digital signatures have been created yet. Users need to sign documents first.
+        {% else %}
+        You haven't created any digital signatures yet. Go to the dashboard to sign your first document.
+        {% endif %}
+    </p>
+    <div class="empty-state__actions">
+        <a href="{{ url_for('index') }}" class="btn btn-primary">
+            <i class="fa fa-plus me-2" aria-hidden="true"></i>
+            Create New Signature
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<footer class="dashboard-footer">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            Logged in as <strong>{{ session.user }}</strong>. 
+            <a href="{{ url_for('home') }}">About this app</a>
+        </div>
+        <div>
+            <span class="text-muted">Total signatures:</span> 
+            <strong>{{ signature_details|length if signature_details else 0 }}</strong>
+        </div>
+    </div>
+</footer>
+
+</div>
+</main>
+
+<!-- Hash Comparison Modal -->
+<div class="modal fade" id="hashModal" tabindex="-1" aria-labelledby="hashModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="hashModalLabel">Hash Comparison</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fa fa-fingerprint me-2" aria-hidden="true"></i>Original Hash</h6>
+                        <div class="hash-comparison-box">
+                            <code id="originalHash"></code>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fa fa-search me-2" aria-hidden="true"></i>Current Hash</h6>
+                        <div class="hash-comparison-box">
+                            <code id="currentHash"></code>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div id="hashMatchResult"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function copyHash(hash) {
+    navigator.clipboard.writeText(hash).then(() => {
+        // Show feedback
+        const button = event.target.closest('button');
+        const originalHTML = button.innerHTML;
+        button.innerHTML = '<i class="fa fa-check" aria-hidden="true"></i>';
+        button.classList.add('btn-success');
+        button.classList.remove('btn-outline-secondary');
+        
+        setTimeout(() => {
+            button.innerHTML = originalHTML;
+            button.classList.remove('btn-success');
+            button.classList.add('btn-outline-secondary');
+        }, 2000);
+    });
+}
+
+function compareHashes(originalHash, currentHash) {
+    document.getElementById('originalHash').textContent = originalHash;
+    document.getElementById('currentHash').textContent = currentHash;
+    
+    const matchResult = document.getElementById('hashMatchResult');
+    if (originalHash === currentHash) {
+        matchResult.innerHTML = `
+            <div class="alert alert-success">
+                <i class="fa fa-check-circle me-2" aria-hidden="true"></i>
+                <strong>Hashes Match!</strong> The document has not been modified since signing.
+            </div>
+        `;
+    } else {
+        matchResult.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fa fa-exclamation-triangle me-2" aria-hidden="true"></i>
+                <strong>Hashes Don't Match!</strong> The document has been modified since signing.
+            </div>
+        `;
+    }
+    
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('hashModal'));
+    modal.show();
+}
+</script>
+
+<style>
+.hash-display {
+    font-size: 0.8rem;
+    background: #f8f9fa;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    border: 1px solid #dee2e6;
+}
+
+.user-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.9rem;
+}
+
+.document-name-cell {
+    display: flex;
+    align-items: center;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.result-text {
+    font-size: 0.85rem;
+    cursor: help;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--color-text-muted);
+}
+
+.empty-state__icon {
+    font-size: 4rem;
+    color: var(--color-border);
+    margin-bottom: 1rem;
+}
+
+.empty-state__title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+}
+
+.empty-state__description {
+    font-size: 1rem;
+    margin-bottom: 2rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.hash-comparison-box {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 1rem;
+    word-break: break-all;
+}
+
+.hash-comparison-box code {
+    font-size: 0.8rem;
+    color: var(--color-text);
+}
+
+.status-badge--neutral {
+    background: #e9ecef;
+    color: #495057;
+}
+</style>
+</body>
+</html>

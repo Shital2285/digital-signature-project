@@ -1,0 +1,10 @@
+design web application for electronic health monitoring .demonstrate role based  access control mechanism 
+role:- patient,doctor admin ,lab technician 
+password =hash store 
+
+
+
+
+
+
+ two problem is occured the  verification popup is displayed in the sign in  and signature is displayed 浔燛鈑厣㧑뎡㴽䫳⽖齢ߴ븃侽Ｔ胭ᗮ鴔Ꮨ쎖㌓鑀䕁꬗沊鴄봫ҙ茺槁䞍驜烌棜赓∬벀臰࠱隨䈇⚤室ꃹ뗞㓈࿰츷隖龨죛⼛舃米뼛꒦褑ￆ唦졜砠�颎σ쯥葦洍훒㞂햓拊玷琜ꠘ㓇�辏빰⿢烽᳜´欢ɞ箜핗뱂塝휛ꔩ䎨畋﷽콽䮔店◭柀趝흕괴埯겄풉剾ሣ綨漝鉘ꑂ㒭ި믑丳庩Ꝛ욐    also histoery is not displayed on the dashboard beacause the system useses multiple uers 

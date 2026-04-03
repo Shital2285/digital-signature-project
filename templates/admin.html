@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Digital Signature System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="app-body">
+
+<nav class="navbar app-navbar">
+    <div class="container-wide d-flex align-items-center justify-content-between gap-3">
+        <a href="{{ url_for('admin') }}" class="navbar-brand navbar-brand-link mb-0 text-decoration-none text-warning"><i class="fa fa-user-shield me-2"></i>Admin Dashboard</a>
+        <div class="d-flex align-items-center gap-3 ms-auto">
+          <div class="nav-actions">
+            <a href="{{ url_for('admin_logout') }}" class="btn btn-outline-danger btn-sm"><i class="fa fa-power-off me-1"></i>Admin Log out</a>
+          </div>
+        </div>
+    </div>
+</nav>
+
+<div class="admin-wrapper">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-nav">
+            <div class="admin-sidebar-link active" onclick="showTable('registration')">
+                <i class="fa fa-id-card"></i>
+                <span>Registration Table</span>
+            </div>
+            <div class="admin-sidebar-link" onclick="showTable('login')">
+                <i class="fa fa-key"></i>
+                <span>Login Table</span>
+            </div>
+            <div class="admin-sidebar-link" onclick="showTable('history')">
+                <i class="fa fa-history"></i>
+                <span>History Log</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-content">
+        <div id="registration-section" class="table-section">
+            <div class="admin-card">
+                <div class="admin-card-header d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa fa-id-card text-primary"></i>
+                        <h2 class="h5 fw-bold mb-0">Registration Table</h2>
+                    </div>
+                    <span class="badge bg-primary rounded-pill">{{ registration_data|length }} Entries</span>
+                </div>
+                <div class="admin-card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Username</th>
+                                    <th>Contact</th>
+                                    <th>Registered At</th>
+                                    <th>Full Password Hash</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in registration_data %}
+                                <tr>
+                                    <td><span class="text-muted small">#{{ r[0] }}</span></td>
+                                    <td><span class="fw-semibold">{{ r[1] }}</span></td>
+                                    <td><code>{{ r[2] }}</code></td>
+                                    <td>{{ r[3] }}</td>
+                                    <td><span class="text-muted small">{{ r[4] }}</span></td>
+                                    <td><span class="table-raw-hash">{{ r[5] }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="login-section" class="table-section" style="display: none;">
+            <div class="admin-card">
+                <div class="admin-card-header d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa fa-key text-warning"></i>
+                        <h2 class="h5 fw-bold mb-0">Login Table</h2>
+                    </div>
+                    <span class="badge bg-warning text-dark rounded-pill">{{ login_data|length }} Entries</span>
+                </div>
+                <div class="admin-card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User ID</th>
+                                    <th>Username</th>
+                                    <th>Full Password Hash</th>
+                                    <th>Role</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for l in login_data %}
+                                <tr>
+                                    <td><span class="text-muted small">#{{ l[0] }}</span></td>
+                                    <td><span class="badge bg-light text-dark">UID-{{ l[1] }}</span></td>
+                                    <td><code>{{ l[2] }}</code></td>
+                                    <td><span class="table-raw-hash">{{ l[3] }}</span></td>
+                                    <td><span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">{{ l[4] }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="history-section" class="table-section" style="display: none;">
+            <div class="admin-card">
+                <div class="admin-card-header d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa fa-history text-info"></i>
+                        <h2 class="h5 fw-bold mb-0">History Log</h2>
+                    </div>
+                    <span class="badge bg-info rounded-pill">{{ history_logs|length }} Entries</span>
+                </div>
+                <div class="admin-card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Document</th>
+                                    <th>Status</th>
+                                    <th>Logged At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for h in history_logs %}
+                                <tr>
+                                    <td><span class="text-muted small">#{{ h[0] }}</span></td>
+                                    <td><code>{{ h[1] }}</code></td>
+                                    <td>{{ h[2] }}</td>
+                                    <td>
+                                        {% if h[3] == 'VALID' %}
+                                            <span class="status-pill status-pill--valid">VALID</span>
+                                        {% else %}
+                                            <span class="status-pill status-pill--invalid">INVALID</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><span class="text-muted small">{{ h[4] }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    function showTable(section) {
+        // Hide all sections
+        document.querySelectorAll('.table-section').forEach(el => el.style.display = 'none');
+        // Deactivate all links
+        document.querySelectorAll('.admin-sidebar-link').forEach(el => el.classList.remove('active'));
+        
+        // Show selected section
+        document.getElementById(section + '-section').style.display = 'block';
+        // Activate clicked link
+        const activeLink = Array.from(document.querySelectorAll('.admin-sidebar-link')).find(el => 
+            el.textContent.toLowerCase().includes(section)
+        );
+        if (activeLink) activeLink.classList.add('active');
+    }
+</script>
+
+</body>
+</html>

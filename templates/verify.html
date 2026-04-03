@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Verify Signature</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #f6c23e, #e74a3b);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0px 8px 25px rgba(0,0,0,0.2);
+        }
+        .title {
+            font-weight: bold;
+            color: #e74a3b;
+        }
+        .btn-custom {
+            background-color: #e74a3b;
+            color: white;
+        }
+        .btn-custom:hover {
+            background-color: #c0392b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card p-4 col-md-5">
+    <h3 class="text-center title mb-3">✅ Verify Signature</h3>
+
+    <form action="/verify" method="POST" enctype="multipart/form-data">
+        
+        <div class="mb-3">
+            <label class="form-label">Upload Document</label>
+            <input type="file" name="document" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Upload Signature</label>
+            <input type="file" name="signature" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Public Key</label>
+            <input type="file" name="public_key" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-custom w-100">
+            🔍 Verify Signature
+        </button>
+    </form>
+
+    <!-- Result Message -->
+    {% if result %}
+        <div class="alert mt-3 text-center 
+            {% if result == 'valid' %}alert-success{% else %}alert-danger{% endif %}">
+            {% if result == 'valid' %}
+                ✅ Signature is VALID
+            {% else %}
+                ❌ Signature is INVALID
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="text-center mt-3">
+        <a href="/" class="text-decoration-none">⬅ Back to Home</a>
+    </div>
+</div>
+
+</body>
+</html>
